@@ -1,5 +1,6 @@
 package com.rahul.controllers;
 
+import com.rahul.services.MovieShowService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rahul.entities.MovieShow;
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.MovieShowService;
+import com.rahul.services.MovieShowServiceImp;
 
 @RestController
 @RequestMapping("/api/v1/admin/shows")

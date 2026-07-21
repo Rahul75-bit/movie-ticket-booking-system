@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import com.rahul.services.MovieService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -20,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.rahul.entities.Movie;
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.MovieService;
+import com.rahul.services.MovieServiceImp;
 
 
 import tools.jackson.databind.ObjectMapper;

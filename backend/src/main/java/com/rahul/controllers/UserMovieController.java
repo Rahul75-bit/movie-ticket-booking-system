@@ -1,11 +1,12 @@
 package com.rahul.controllers;
 
+import com.rahul.services.MovieService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.MovieService;
+import com.rahul.services.MovieServiceImp;
 
 @RestController
 @RequestMapping("/api/v1/movies")

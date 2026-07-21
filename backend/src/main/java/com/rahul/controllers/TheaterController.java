@@ -1,5 +1,6 @@
 package com.rahul.controllers;
 
+import com.rahul.services.TheaterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rahul.entities.Theater;
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.TheaterService;
+import com.rahul.services.TheaterServiceImp;
 
 @RestController
 @RequestMapping("/api/v1/admin/theaters")
@@ -51,5 +52,8 @@ public class TheaterController {
 	    public ResponseEntity<ResponseWrapper> deleteTheaterById(@PathVariable Long id) {
 	        return theaterService.deleteTheaterById(id);
 	    }
+
+
+
 
 }

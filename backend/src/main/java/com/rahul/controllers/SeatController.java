@@ -1,5 +1,6 @@
 package com.rahul.controllers;
 
+import com.rahul.services.SeatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rahul.entities.Seat;
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.SeatService;
+import com.rahul.services.SeatServiceImp;
 
 @RestController
 @RequestMapping("/api/v1/admin/seats")
@@ -47,7 +48,13 @@ public class SeatController {
 	        return seatService.getSeatsByScreenId(screenId);
 	    }
 
-	    @PutMapping("/{seatId}")
+        @GetMapping("/screen/{showId}")
+        public ResponseEntity<ResponseWrapper> getSeatsByShowId(@PathVariable Long showId) {
+            return seatService.getSeatsByShowId(showId);
+        }
+
+
+    @PutMapping("/{seatId}")
 	    public ResponseEntity<ResponseWrapper> updateSeatById(
 	            @PathVariable Long seatId,
 	            @RequestBody Seat seat

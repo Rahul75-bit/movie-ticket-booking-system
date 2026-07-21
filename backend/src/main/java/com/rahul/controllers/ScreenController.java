@@ -1,5 +1,6 @@
 package com.rahul.controllers;
 
+import com.rahul.services.ScreenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rahul.entities.Screen;
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.ScreenService;
+import com.rahul.services.ScreenServiceImp;
 
 @RestController
 @RequestMapping("/api/v1/admin/screens")

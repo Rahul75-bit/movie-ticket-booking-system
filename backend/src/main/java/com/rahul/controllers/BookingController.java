@@ -2,6 +2,7 @@ package com.rahul.controllers;
 
 import java.util.List;
 
+import com.rahul.services.BookingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.BookingService;
+import com.rahul.services.BookingServiceImp;
 
 @RestController
 @RequestMapping("/api/v1/bookings")
