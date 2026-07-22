@@ -35,10 +35,8 @@ public class Movie {
 	
 	@Column(length = 350)
 	private String description;
-	
-	
+
 	private LocalDate releaseDate;
-	
 	
 	private Double averageRating = 0.0;
 	
