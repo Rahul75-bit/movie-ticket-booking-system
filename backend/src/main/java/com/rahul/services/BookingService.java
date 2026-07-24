@@ -19,4 +19,6 @@ public interface BookingService {
     BookingDTO cancelBooking(Long bookingId);
 
     BookingDTO hideBooking(Long bookingId);
+
+
 }

@@ -1,22 +1,26 @@
 package com.rahul.services;
 
+import com.rahul.dto.TheaterDTO;
 import com.rahul.entities.Theater;
 import com.rahul.response_wrapper.ResponseWrapper;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
+
 public interface TheaterService {
-    ResponseEntity<ResponseWrapper> addTheater(Theater theater);
 
-    ResponseEntity<ResponseWrapper> getAllTheaters();
+    TheaterDTO addTheater(Theater theater);
 
-    ResponseEntity<ResponseWrapper> getTheaterById(Long id);
+    List<TheaterDTO> getAllTheaters();
 
-    ResponseEntity<ResponseWrapper> updateTheaterById(Theater theater, Long id);
+    TheaterDTO getTheaterById(Long id);
 
-    ResponseEntity<ResponseWrapper> deleteTheaterById(Long id);
+    TheaterDTO updateTheaterById(Theater theater, Long id);
+
+    TheaterDTO deleteTheaterById(Long id);
 
 
-    ResponseEntity<ResponseWrapper> getAllTheatersForUser();
+    List<TheaterDTO> getAllTheatersForUser();
 
-    ResponseEntity<ResponseWrapper> getTheatersByCity(String city);
+    List<TheaterDTO> getTheatersByCity(String city);
 }

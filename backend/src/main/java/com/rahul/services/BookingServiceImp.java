@@ -1,5 +1,6 @@
 package com.rahul.services;
 
+import com.rahul.globalExceptionHandling.CustomException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -53,23 +54,27 @@ public class BookingServiceImp implements BookingService {
     ModelMapper modelMapper = new ModelMapper();
 
 
+
+
+
+//    USERID=1 "screenId": 1,
     @Override
     public BookingDTO createBooking(Long userId, Long showId, List<Long> seatIds) {
 
         if (seatIds == null || seatIds.isEmpty()) {
-            throw new RuntimeException("Please select at least one seat");
+            throw new CustomException("Please select at least one seat", HttpStatus.PRECONDITION_FAILED);
         }
 
         Optional<User> userOptional = userRepository.findById(userId);
 
         if (userOptional.isEmpty()) {
-            throw new RuntimeException("User not found ");
+            throw new CustomException("User not found ", HttpStatus.NOT_FOUND);
         }
 
         Optional<MovieShow> showOptional = movieShowRepository.findById(showId);
 
         if (showOptional.isEmpty()) {
-            throw new RuntimeException("Show not found ");
+            throw new CustomException("Show not found ", HttpStatus.NOT_FOUND);
         }
 
         User user = userOptional.get();
@@ -79,7 +84,7 @@ public class BookingServiceImp implements BookingService {
             Optional<Seat> seatOptional = seatRepository.findById(seatId);
 
             if (seatOptional.isEmpty()) {
-                throw new RuntimeException("Seat not found ");
+                throw new CustomException("Seat not found ", HttpStatus.NOT_FOUND);
             }
 
             boolean alreadyBooked = bookingSeatRepository
@@ -90,7 +95,7 @@ public class BookingServiceImp implements BookingService {
                     );
 
             if (alreadyBooked) {
-                throw new RuntimeException("Seat already booked for this show");
+                throw new CustomException("Seat already booked for this show", HttpStatus.CONFLICT);
             }
         }
 
@@ -138,6 +143,11 @@ public List<BookingDTO> getAllBookings() {
 
     List<Booking> bookedBooking = bookingRepository.findAll();
 
+    if (bookedBooking.isEmpty())
+    {
+        throw new CustomException("No bookings are founded", HttpStatus.NOT_FOUND);
+    }
+
     List<BookingDTO> bookingDTOS = new ArrayList<>();
 
     for (Booking booking : bookedBooking) {
@@ -161,6 +171,9 @@ public BookingDTO getBookingById(Long bookingId) {
         Booking booking = bookingOptional.get();
 
         bookingDTO = modelMapper.map(booking, BookingDTO.class);
+    }
+    else  {
+        throw new CustomException("No bookings are founded", HttpStatus.NOT_FOUND);
     }
 
     return bookingDTO;
@@ -228,6 +241,7 @@ public BookingDTO cancelBooking(Long bookingId) {
         bookingDTO = modelMapper.map(updatedBooking, BookingDTO.class);
     }
 
+
     return bookingDTO;
 
 }
@@ -287,5 +301,7 @@ public BookingDTO hideBooking(Long bookingId) {
     return bookingDTO;
 
 }
+
+
 
 }

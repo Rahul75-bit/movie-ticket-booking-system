@@ -26,11 +26,24 @@ public class MovieServiceImp implements MovieService {
 	
 
     @Override
-	public ResponseEntity<ResponseWrapper> addMovie(Movie movie)
-	{
-		Movie savedMovie=movieRepository.save(movie);
-		return response.send("Movie Saved", savedMovie, HttpStatus.OK);
-	}
+//	public ResponseEntity<ResponseWrapper> addMovie(Movie movie)
+//	{
+//		Movie savedMovie=movieRepository.save(movie);
+//		return response.send("Movie Saved", savedMovie, HttpStatus.OK);
+//	}
+
+
+
+    public ResponseEntity<ResponseWrapper> addMovie(Movie movie) {
+
+        Movie savedMovie = movieRepository.save(movie);
+
+        return response.send(
+                "Movie saved successfully",
+                savedMovie,
+                HttpStatus.CREATED
+        );
+    }
 	
 
 
