@@ -1,22 +1,20 @@
 package com.rahul.services;
 
+import com.rahul.dto.MovieDTO;
 import com.rahul.entities.Movie;
-import com.rahul.response_wrapper.ResponseWrapper;
-import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 public interface MovieService {
 
 
-    ResponseEntity<ResponseWrapper> addMovie(Movie movie);
+    MovieDTO addMovie(Movie movie);
 
+    List<MovieDTO> getAllMovies();
 
-    ResponseEntity<ResponseWrapper> getAllMovies();
+    MovieDTO getMovieById(Long id);
 
-    ResponseEntity<ResponseWrapper> getMovieById(Long id);
+    MovieDTO updateMovieById(MovieDTO movieDTO, Long id);
 
-//    ResponseEntity<ResponseWrapper> updateMovieById(Movie movie, Long id);
-
-    ResponseEntity<ResponseWrapper> updateMovieById(Movie movie, long id);
-
-    ResponseEntity<ResponseWrapper> deleteMovieById(Long id);
+    MovieDTO deleteMovieById(Long id);
 }

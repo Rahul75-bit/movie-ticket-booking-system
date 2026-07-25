@@ -116,12 +116,10 @@ public class BookingServiceImp implements BookingService {
 
         Booking savedBooking = bookingRepository.save(booking);
 
-        BookingDTO bookingDTO = new BookingDTO();
-
-        bookingDTO = modelMapper.map(savedBooking,BookingDTO.class );
+        BookingDTO bookingDTO = modelMapper.map(savedBooking,BookingDTO.class );
 
 
-        for (Long seatId : seatIds) {
+            for (Long seatId : seatIds) {
             Seat seat = seatRepository.findById(seatId).get();
 
             BookingSeat bookingSeat = new BookingSeat();

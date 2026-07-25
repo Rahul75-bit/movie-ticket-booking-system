@@ -1,21 +1,24 @@
 package com.rahul.services;
 
+import com.rahul.dto.MovieShowDTO;
 import com.rahul.entities.MovieShow;
 import com.rahul.response_wrapper.ResponseWrapper;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
+
 public interface MovieShowService {
-    ResponseEntity<ResponseWrapper> getAllShows();
+    List<MovieShowDTO> getAllShows();
 
-    ResponseEntity<ResponseWrapper> getShowById(Long showId);
+   MovieShowDTO getShowById(Long showId);
 
-    ResponseEntity<ResponseWrapper> addShow(Long movieId, Long screenId, MovieShow movieShow);
+   MovieShowDTO addShow(Long movieId, Long screenId, MovieShow movieShow);
 
-    ResponseEntity<ResponseWrapper> updateShowById(Long showId, Long movieId, Long screenId, MovieShow movieShow);
+    MovieShowDTO updateShowById(Long showId, Long movieId, Long screenId, MovieShow movieShow);
 
-    ResponseEntity<ResponseWrapper> deleteShowById(Long showId);
+    MovieShowDTO deleteShowById(Long showId);
 
-    ResponseEntity<ResponseWrapper> getShowsByMovieId(Long movieId);
+    MovieShowDTO getShowsByMovieId(Long movieId);
 
-    ResponseEntity<ResponseWrapper> getShowsByTheaterId(Long theaterId);
+    MovieShowDTO getShowsByTheaterId(Long theaterId);
 }

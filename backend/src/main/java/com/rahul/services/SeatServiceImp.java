@@ -1,8 +1,13 @@
 package com.rahul.services;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.rahul.dto.ScreenDTO;
+import com.rahul.dto.SeatDTO;
+import com.rahul.globalExceptionHandling.CustomException;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,168 +42,372 @@ public class SeatServiceImp implements SeatService {
 	    @Autowired
 	    private BookingSeatRepository bookingSeatRepository;
 
-
-        @Override
-	    public ResponseEntity<ResponseWrapper> addSeat(Long screenId, Seat seat) {
-
-	        Optional<Screen> screenOptional = screenRepository.findById(screenId);
-
-	        if (screenOptional.isEmpty()) {
-	            return response.send("Screen not found with id " + screenId, null, HttpStatus.NOT_FOUND);
-	        }
-
-	        seat.setScreen(screenOptional.get());
-
-	        if (seat.getIsBooked() == null) {
-	            seat.setIsBooked(false);
-	        }
-
-	        Seat savedSeat = seatRepository.save(seat);
-
-	        return response.send("Seat added successfully", savedSeat, HttpStatus.OK);
-	    }
+        ModelMapper modelMapper = new ModelMapper();
 
 
         @Override
-	    public ResponseEntity<ResponseWrapper> getAllSeats() {
-	        return response.send("Seats found successfully", seatRepository.findAll(), HttpStatus.OK);
-	    }
+//	    public ResponseEntity<ResponseWrapper> addSeat(Long screenId, Seat seat) {
+//
+//	        Optional<Screen> screenOptional = screenRepository.findById(screenId);
+//
+//	        if (screenOptional.isEmpty()) {
+//	            return response.send("Screen not found with id " + screenId, null, HttpStatus.NOT_FOUND);
+//	        }
+//
+//	        seat.setScreen(screenOptional.get());
+//
+//	        if (seat.getIsBooked() == null) {
+//	            seat.setIsBooked(false);
+//	        }
+//
+//	        Seat savedSeat = seatRepository.save(seat);
+//
+//	        return response.send("Seat added successfully", savedSeat, HttpStatus.OK);
+//	    }
+
+
+        public SeatDTO addSeat(Long screenId, Seat seat) {
+
+            SeatDTO seatDTO = new SeatDTO();
+            Optional<Screen> screenOptional = screenRepository.findById(screenId);
+
+            if (screenOptional.isEmpty()) {
+               throw  new CustomException("Screen not found", HttpStatus.NOT_FOUND);
+            }
+
+            seat.setScreen(screenOptional.get());
+
+            if (seat.getIsBooked() == null) {
+                seat.setIsBooked(false);
+            }
+
+            Seat savedSeat = seatRepository.save(seat);
+
+           seatDTO = modelMapper.map(savedSeat,SeatDTO.class);
+
+           return  seatDTO;
+        }
+
+        @Override
+//	    public ResponseEntity<ResponseWrapper> getAllSeats() {
+//	        return response.send("Seats found successfully", seatRepository.findAll(), HttpStatus.OK);
+//	    }
+
+
+        public List<SeatDTO> getAllSeats() {
+          List<Seat> seats= seatRepository.findAll();
+          List<SeatDTO> seatDTOS = new ArrayList<>();
+
+          if (!seats.isEmpty())
+          {
+              for (Seat seat:seats)
+              {
+                  SeatDTO seatDTO = new SeatDTO();
+                  seatDTO = modelMapper.map(seat, SeatDTO.class);
+                  seatDTOS.add(seatDTO);
+              }
+          }
+          else
+          {
+              throw  new CustomException("Screen not found", HttpStatus.NOT_FOUND);
+          }
+          return  seatDTOS;
+        }
+
+        @Override
+//	    public ResponseEntity<ResponseWrapper> getSeatById(Long seatId) {
+//
+//	        Optional<Seat> seatOptional = seatRepository.findById(seatId);
+//
+//	        if (seatOptional.isPresent()) {
+//	            return response.send("Seat found successfully", seatOptional.get(), HttpStatus.OK);
+//	        }
+//
+//	        return response.send("Seat not found with id " + seatId, null, HttpStatus.NOT_FOUND);
+//	    }
+
+
+        public SeatDTO getSeatById(Long seatId) {
+
+            SeatDTO seatDTO;
+            Optional<Seat> seatOptional = seatRepository.findById(seatId);
+
+            if (seatOptional.isPresent()) {
+              Seat seat=  seatOptional.get();
+              seatDTO = modelMapper.map(seat,SeatDTO.class);
+            }
+            else
+            {
+              throw new CustomException("Seat not found with id " + seatId, HttpStatus.NOT_FOUND);
+            }
+            return seatDTO;
+
+
+        }
+
 
 
         @Override
-	    public ResponseEntity<ResponseWrapper> getSeatById(Long seatId) {
-
-	        Optional<Seat> seatOptional = seatRepository.findById(seatId);
-
-	        if (seatOptional.isPresent()) {
-	            return response.send("Seat found successfully", seatOptional.get(), HttpStatus.OK);
-	        }
-
-	        return response.send("Seat not found with id " + seatId, null, HttpStatus.NOT_FOUND);
-	    }
+//	    public ResponseEntity<ResponseWrapper> getSeatsByScreenId(Long screenId) {
+//	        return response.send(
+//	                "Seats found successfully",
+//	                seatRepository.findByScreenScreenId(screenId),
+//	                HttpStatus.OK
+//	        );
+//	    }
 
 
-        @Override
-	    public ResponseEntity<ResponseWrapper> getSeatsByScreenId(Long screenId) {
-	        return response.send(
-	                "Seats found successfully",
-	                seatRepository.findByScreenScreenId(screenId),
-	                HttpStatus.OK
-	        );
-	    }
+        public SeatDTO getSeatsByScreenId(Long screenId)
+        {
+            SeatDTO seatDTO;
+            Optional<Screen> screenOptional= screenRepository.findById(screenId);
 
-        @Override
-	    public ResponseEntity<ResponseWrapper> updateSeatById(Long seatId, Seat seat) {
-
-	        Optional<Seat> seatOptional = seatRepository.findById(seatId);
-
-	        if (seatOptional.isEmpty()) {
-	            return response.send("Seat not found with id " + seatId, null, HttpStatus.NOT_FOUND);
-	        }
-
-	        Seat existingSeat = seatOptional.get();
-
-	        existingSeat.setSeatNumber(seat.getSeatNumber());
-	        existingSeat.setSeatType(seat.getSeatType());
-	        existingSeat.setIsBooked(seat.getIsBooked());
-
-	        Seat updatedSeat = seatRepository.save(existingSeat);
-
-	        return response.send("Seat updated successfully", updatedSeat, HttpStatus.OK);
-	    }
+              if (screenOptional.isPresent())
+              {
+                Screen screen=  screenOptional.get();
+                seatDTO = modelMapper.map(screen, SeatDTO.class);
+              }
+              else {
+                  throw  new CustomException("Screen is not present", HttpStatus.OK);
+              }
+              return seatDTO;
+        }
 
 
         @Override
-	    public ResponseEntity<ResponseWrapper> deleteSeatById(Long seatId) {
+//	    public ResponseEntity<ResponseWrapper> updateSeatById(Long seatId, Seat seat) {
+//
+//	        Optional<Seat> seatOptional = seatRepository.findById(seatId);
+//
+//	        if (seatOptional.isEmpty()) {
+//	            return response.send("Seat not found with id " + seatId, null, HttpStatus.NOT_FOUND);
+//	        }
+//
+//	        Seat existingSeat = seatOptional.get();
+//
+//	        existingSeat.setSeatNumber(seat.getSeatNumber());
+//	        existingSeat.setSeatType(seat.getSeatType());
+//	        existingSeat.setIsBooked(seat.getIsBooked());
+//
+//	        Seat updatedSeat = seatRepository.save(existingSeat);
+//
+//	        return response.send("Seat updated successfully", updatedSeat, HttpStatus.OK);
+//	    }
 
-	        Optional<Seat> seatOptional = seatRepository.findById(seatId);
 
-	        if (seatOptional.isPresent()) {
-	            Seat seat = seatOptional.get();
-	            seatRepository.deleteById(seatId);
+        public SeatDTO updateSeatById(Long seatId, Seat seat) {
 
-	            return response.send("Seat deleted successfully", seat, HttpStatus.OK);
-	        }
+            SeatDTO seatDTO;
+            Optional<Seat> seatOptional = seatRepository.findById(seatId);
 
-	        return response.send("Seat not found with id " + seatId, null, HttpStatus.NOT_FOUND);
-	    }
+            if (seatOptional.isEmpty()) {
+               throw new CustomException("Seat is not present", HttpStatus.NOT_FOUND);
+            }
 
-        @Override
-	    public ResponseEntity<ResponseWrapper> getSeatsByShowId(Long showId) {
+            Seat existingSeat = seatOptional.get();
 
-	        MovieShow show = moviesShowRepository.findById(showId).orElse(null);
+            existingSeat.setSeatNumber(seat.getSeatNumber());
+            existingSeat.setSeatType(seat.getSeatType());
+            existingSeat.setIsBooked(seat.getIsBooked());
 
-	        if (show == null) {
-	            return response.send("Show not found", null, HttpStatus.NOT_FOUND);
-	        }
+            Seat updatedSeat = seatRepository.save(existingSeat);
 
-	        Long screenId = show.getScreen().getScreenId();
+           seatDTO = modelMapper.map(updatedSeat, SeatDTO.class);
 
-	        List<Seat> seats = seatRepository.findByScreenScreenId(screenId);
+           return  seatDTO;
+        }
 
-	        List<SeatResponseDto> seatResponse = seats.stream().map(seat -> {
-
-	        	boolean booked = bookingSeatRepository
-	        	        .existsBySeatSeatIdAndBookingMovieShowShowIdAndBookingBookingStatus(
-	        	                seat.getSeatId(),
-	        	                showId,
-	        	                "CONFIRMED"
-	        	        );
-
-	            return new SeatResponseDto(
-	                    seat.getSeatId(),
-	                    seat.getSeatNumber(),
-	                    seat.getSeatType(),
-	                    booked
-	            );
-	        }).toList();
-
-	        return response.send("Seats found successfully", seatResponse, HttpStatus.OK);
-	    }
 
         @Override
-	    public ResponseEntity<ResponseWrapper> generateSeats(Long screenId) {
+//	    public ResponseEntity<ResponseWrapper> deleteSeatById(Long seatId) {
+//
+//	        Optional<Seat> seatOptional = seatRepository.findById(seatId);
+//
+//	        if (seatOptional.isPresent()) {
+//	            Seat seat = seatOptional.get();
+//	            seatRepository.deleteById(seatId);
+//
+//	            return response.send("Seat deleted successfully", seat, HttpStatus.OK);
+//	        }
+//
+//	        return response.send("Seat not found with id " + seatId, null, HttpStatus.NOT_FOUND);
+//	    }
 
-	        Optional<Screen> screenOptional = screenRepository.findById(screenId);
 
-	        if (screenOptional.isEmpty()) {
-	            return response.send("Screen not found with id " + screenId, null, HttpStatus.NOT_FOUND);
-	        }
+        public SeatDTO deleteSeatById(Long seatId) {
 
-	        Screen screen = screenOptional.get();
+            SeatDTO seatDTO;
+            Optional<Seat> seatOptional = seatRepository.findById(seatId);
 
-	        String[] rows = {"A", "B", "C", "D", "E"};
+            if (seatOptional.isPresent()) {
+                Seat seat = seatOptional.get();
+                seatRepository.deleteById(seatId);
 
-	        for (String row : rows) {
-	            for (int i = 1; i <= 10; i++) {
+              seatDTO = modelMapper.map(seat, SeatDTO.class);
+            }
+            else
+            {
+                throw new CustomException("Seat is not present", HttpStatus.NOT_FOUND);
+            }
 
-	                String seatNumber = row + i;
+            return  seatDTO;
 
-	                boolean exists = seatRepository
-	                        .existsByScreenScreenIdAndSeatNumber(screenId, seatNumber);
 
-	                if (exists) {
-	                    continue;
-	                }
+        }
 
-	                Seat seat = new Seat();
-	                seat.setSeatNumber(seatNumber);
 
-	                if (row.equals("A") || row.equals("B")) {
-	                    seat.setSeatType("REGULAR");
-	                } else if (row.equals("C") || row.equals("D")) {
-	                    seat.setSeatType("PREMIUM");
-	                } else {
-	                    seat.setSeatType("VIP");
-	                }
+        @Override
+//	    public ResponseEntity<ResponseWrapper> getSeatsByShowId(Long showId) {
+//
+//	        MovieShow show = moviesShowRepository.findById(showId).orElse(null);
+//
+//	        if (show == null) {
+//	            return response.send("Show not found", null, HttpStatus.NOT_FOUND);
+//	        }
+//
+//	        Long screenId = show.getScreen().getScreenId();
+//
+//	        List<Seat> seats = seatRepository.findByScreenScreenId(screenId);
+//
+//	        List<SeatResponseDto> seatResponse = seats.stream().map(seat -> {
+//
+//	        	boolean booked = bookingSeatRepository
+//	        	        .existsBySeatSeatIdAndBookingMovieShowShowIdAndBookingBookingStatus(
+//	        	                seat.getSeatId(),
+//	        	                showId,
+//	        	                "CONFIRMED"
+//	        	        );
+//
+//	            return new SeatResponseDto(
+//	                    seat.getSeatId(),
+//	                    seat.getSeatNumber(),
+//	                    seat.getSeatType(),
+//	                    booked
+//	            );
+//	        }).toList();
+//
+//	        return response.send("Seats found successfully", seatResponse, HttpStatus.OK);
+//	    }
 
-	                seat.setIsBooked(false);
-	                seat.setScreen(screen);
 
-	                seatRepository.save(seat);
-	            }
-	        }
 
-	        return response.send("50 seats generated successfully", null, HttpStatus.OK);
-	    }
+        public List<SeatDTO> getSeatsByShowId(Long showId) {
+
+           List<SeatDTO> seatDTOS = new ArrayList<>();
+            Optional<MovieShow> showOptional = moviesShowRepository.findById(showId);
+
+            if (showOptional.isPresent()) {
+
+                MovieShow show = showOptional.get();
+
+                Long screenId = show.getScreen().getScreenId();
+
+                List<Seat> seats = seatRepository.findByScreenScreenId(screenId);
+
+                for (Seat seat : seats) {
+                    SeatDTO seatDTO = modelMapper.map(seat, SeatDTO.class);
+                    seatDTOS.add(seatDTO);
+                }
+
+            } else {
+                throw new CustomException("Show is not present", HttpStatus.NOT_FOUND);
+            }
+
+            return seatDTOS;
+        }
+
+            @Override
+//	    public ResponseEntity<ResponseWrapper> generateSeats(Long screenId) {
+//
+//	        Optional<Screen> screenOptional = screenRepository.findById(screenId);
+//
+//	        if (screenOptional.isEmpty()) {
+//	            return response.send("Screen not found with id " + screenId, null, HttpStatus.NOT_FOUND);
+//	        }
+//
+//	        Screen screen = screenOptional.get();
+//
+//	        String[] rows = {"A", "B", "C", "D", "E"};
+//
+//	        for (String row : rows) {
+//	            for (int i = 1; i <= 10; i++) {
+//
+//	                String seatNumber = row + i;
+//
+//	                boolean exists = seatRepository
+//	                        .existsByScreenScreenIdAndSeatNumber(screenId, seatNumber);
+//
+//	                if (exists) {
+//	                    continue;
+//	                }
+//
+//	                Seat seat = new Seat();
+//	                seat.setSeatNumber(seatNumber);
+//
+//	                if (row.equals("A") || row.equals("B")) {
+//	                    seat.setSeatType("REGULAR");
+//	                } else if (row.equals("C") || row.equals("D")) {
+//	                    seat.setSeatType("PREMIUM");
+//	                } else {
+//	                    seat.setSeatType("VIP");
+//	                }
+//
+//	                seat.setIsBooked(false);
+//	                seat.setScreen(screen);
+//
+//	                seatRepository.save(seat);
+//	            }
+//	        }
+//
+//	        return response.send("50 seats generated successfully", null, HttpStatus.OK);
+//	    }
+
+
+
+        public List<SeatDTO> generateSeats(Long screenId) {
+
+            Screen screen = screenRepository.findById(screenId)
+                    .orElseThrow(() ->
+                            new CustomException("Screen is not present", HttpStatus.NOT_FOUND));
+
+            List<SeatDTO> seatDTOList = new ArrayList<>();
+
+            String[] rows = {"A", "B", "C", "D", "E"};
+
+            for (String row : rows) {
+                for (int i = 1; i <= 10; i++) {
+
+                    String seatNumber = row + i;
+
+                    boolean exists = seatRepository
+                            .existsByScreenScreenIdAndSeatNumber(screenId, seatNumber);
+
+                    if (exists) {
+                        continue;
+                    }
+
+                    Seat seat = new Seat();
+                    seat.setSeatNumber(seatNumber);
+
+                    if (row.equals("A") || row.equals("B")) {
+                        seat.setSeatType("REGULAR");
+                    } else if (row.equals("C") || row.equals("D")) {
+                        seat.setSeatType("PREMIUM");
+                    } else {
+                        seat.setSeatType("VIP");
+                    }
+
+                    seat.setIsBooked(false);
+                    seat.setScreen(screen);
+
+                    Seat savedSeat = seatRepository.save(seat);
+
+                    seatDTOList.add(modelMapper.map(savedSeat, SeatDTO.class));
+                }
+            }
+
+            return seatDTOList;
+        }
+
+
 }

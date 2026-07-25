@@ -3,8 +3,10 @@ package com.rahul.controllers;
 
 
 import com.rahul.dto.MovieDTO;
+import com.rahul.response_wrapper.UniversalResponse;
 import com.rahul.services.MovieService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
@@ -14,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import com.rahul.entities.Movie;
 import com.rahul.response_wrapper.ResponseWrapper;
 
-
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/movies")
@@ -23,6 +25,9 @@ public class MovieController {
 
     @Autowired
     private MovieService movieService;
+
+    @Autowired
+    UniversalResponse response;
     
    
     private final String uploadDir =
@@ -52,31 +57,37 @@ public class MovieController {
 //        return movieService.addMovie(movie);
 //    }
 
+//    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<ResponseWrapper> addMovie(@RequestBody MovieDTO movieDTO)
+//    {
+//        return response.send("Movie added successfully !!",movieDTO, HttpStatus.OK);
+//    }
+
+
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ResponseWrapper> addMovie(
-            @RequestBody MovieDTO movieDTO
-    ) {
-
-        Movie movie = new Movie();
-
-        movie.setTitle(movieDTO.getTitle());
-        movie.setLanguage(movieDTO.getLanguage());
-        movie.setDuration(movieDTO.getDuration());
-        movie.setReleaseDate(movieDTO.getReleaseDate());
-        movie.setMovieImgUrl(movieDTO.getMovieImgUrl());
-
-        return movieService.addMovie(movie);
+    public ResponseEntity<ResponseWrapper> addMovie(@RequestBody Movie movie)
+    {
+        MovieDTO movieDTO1 = movieService.addMovie(movie);
+        return response.send("Movie added successfully !!",movieDTO1, HttpStatus.OK);
     }
+
     @GetMapping
     public ResponseEntity<ResponseWrapper> getAllMovies() {
-        return movieService.getAllMovies();
+        List<MovieDTO> movieDTOS =  movieService.getAllMovies();
+        return  response.send("Movies founded", movieDTOS, HttpStatus.FOUND);
     }
+
+
+//    @GetMapping("/{id}")
+//    public ResponseEntity<ResponseWrapper> getMovieById(@PathVariable Long id) {
+//        return movieService.getMovieById(id);
+//    }
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseWrapper> getMovieById(@PathVariable Long id) {
-        return movieService.getMovieById(id);
+        MovieDTO movieDTO =  movieService.getMovieById(id);
+        return response.send("Movie found with id" + id, movieDTO, HttpStatus.OK);
     }
-
 //    @PutMapping("/{id}")
 //    public ResponseEntity<ResponseWrapper> updateMovieById(
 //            @PathVariable Long id,
@@ -104,9 +115,26 @@ public class MovieController {
 //        return movieService.updateMovieById(movie, id);
 //    }
 
+
+    @PutMapping("/{id}")
+    public ResponseEntity<MovieDTO> updateMovieById(
+            @PathVariable Long id,
+            @RequestBody MovieDTO movieDTO) {
+
+        MovieDTO updatedMovie = movieService.updateMovieById(movieDTO, id);
+
+        return ResponseEntity.ok(updatedMovie);
+    }
+
+//    @DeleteMapping("/{id}")
+//    public ResponseEntity<ResponseWrapper> deleteMovieById(@PathVariable Long id) {
+//        return movieService.deleteMovieById(id);
+//    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseWrapper> deleteMovieById(@PathVariable Long id) {
-        return movieService.deleteMovieById(id);
+        MovieDTO movieDTO =  movieService.deleteMovieById(id);
+        return response.send("Movie deleted with id: " + id, movieDTO,HttpStatus.OK);
     }
     
   

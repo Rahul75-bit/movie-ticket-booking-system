@@ -1,23 +1,27 @@
 package com.rahul.services;
 
+import com.rahul.dto.SeatDTO;
 import com.rahul.entities.Seat;
 import com.rahul.response_wrapper.ResponseWrapper;
 import org.springframework.http.ResponseEntity;
 
+import java.util.List;
+
 public interface SeatService {
-    ResponseEntity<ResponseWrapper> addSeat(Long screenId, Seat seat);
 
-    ResponseEntity<ResponseWrapper> getAllSeats();
+    SeatDTO addSeat(Long screenId, Seat seat);
 
-    ResponseEntity<ResponseWrapper> getSeatById(Long seatId);
+    List<SeatDTO> getAllSeats();
 
-    ResponseEntity<ResponseWrapper> getSeatsByScreenId(Long screenId);
+    SeatDTO getSeatById(Long seatId);
 
-    ResponseEntity<ResponseWrapper> updateSeatById(Long seatId, Seat seat);
+   SeatDTO getSeatsByScreenId(Long screenId);
 
-    ResponseEntity<ResponseWrapper> deleteSeatById(Long seatId);
+    SeatDTO updateSeatById(Long seatId, Seat seat);
 
-    ResponseEntity<ResponseWrapper> generateSeats(Long screenId);
+    SeatDTO deleteSeatById(Long seatId);
 
-    ResponseEntity<ResponseWrapper> getSeatsByShowId(Long showId);
+    List<SeatDTO> generateSeats(Long screenId);
+
+    List<SeatDTO> getSeatsByShowId(Long showId);
 }

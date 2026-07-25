@@ -31,10 +31,10 @@ public class GlobalException
     public ResponseEntity<ErrorResponse> handleBodyInvalidException(HttpMessageNotReadableException exception)
     {
 
-        String messaage = "Message is not in readable";
+        String message = "Message is not in readable";
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .success(false)
-                .message(messaage)
+                .message(message)
                 .status(HttpStatus.BAD_REQUEST.value())
                 .fieldErrors(null)
                 .build();
@@ -58,6 +58,8 @@ public class GlobalException
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(errorResponse);
     }
+
+
 
 
 

@@ -22,33 +22,60 @@ public class ReviewServiceImp implements ReviewService {
 
 
         @Override
-	    public String addReview(Long movieId, ReviewRequest request) {
+//	    public String addReview(Long movieId, ReviewRequest request) {
+//
+//	        Movie movie = movieRepository.findById(movieId)
+//	                .orElseThrow(() -> new RuntimeException("Movie not found"));
+//
+//	        Review review = new Review();
+//	        review.setRating(request.getRating());
+//	        review.setComment(request.getComment());
+//	        review.setMovie(movie);
+//
+//	        reviewRepository.save(review);
+//
+//	        List<Review> reviews = reviewRepository.findByMovieMovieId(movieId);
+//
+//	        double avg = reviews.stream()
+//	                .mapToInt(Review::getRating)
+//	                .average()
+//	                .orElse(0.0);
+//
+//	        movie.setAverageRating(avg);
+//	        movieRepository.save(movie);
+//
+//	        return "Review Added Successfully";
+//	    }
 
-	        Movie movie = movieRepository.findById(movieId)
-	                .orElseThrow(() -> new RuntimeException("Movie not found"));
 
-	        Review review = new Review();
-	        review.setRating(request.getRating());
-	        review.setComment(request.getComment());
-	        review.setMovie(movie);
+        public String addReview(Long movieId, ReviewRequest request) {
 
-	        reviewRepository.save(review);
+            Movie movie = movieRepository.findById(movieId)
+                    .orElseThrow(() -> new RuntimeException("Movie not found"));
 
-	        List<Review> reviews = reviewRepository.findByMovieMovieId(movieId);
+            Review review = new Review();
+            review.setRating(request.getRating());
+            review.setComment(request.getComment());
+            review.setMovie(movie);
 
-	        double avg = reviews.stream()
-	                .mapToInt(Review::getRating)
-	                .average()
-	                .orElse(0.0);
+            reviewRepository.save(review);
 
-	        movie.setAverageRating(avg);
-	        movieRepository.save(movie);
+            List<Review> reviews = reviewRepository.findByMovieMovieId(movieId);
 
-	        return "Review Added Successfully";
-	    }
+            double avg = reviews.stream()
+                    .mapToInt(Review::getRating)
+                    .average()
+                    .orElse(0.0);
+
+            movie.setAverageRating(avg);
+            movieRepository.save(movie);
+
+            return "Review Added Successfully";
+        }
 
 
-        @Override
+
+    @Override
 	    public List<ReviewResponse> getReviewsByMovieId(Long movieId) {
 
 	        List<Review> reviews = reviewRepository.findByMovieMovieId(movieId);
