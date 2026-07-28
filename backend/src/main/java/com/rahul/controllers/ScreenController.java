@@ -4,23 +4,17 @@ import com.rahul.dto.ScreenDTO;
 import com.rahul.response_wrapper.UniversalResponse;
 import com.rahul.services.ScreenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.rahul.entities.Screen;
 import com.rahul.response_wrapper.ResponseWrapper;
 import com.rahul.services.ScreenServiceImp;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/screens")
@@ -57,9 +51,10 @@ public class ScreenController {
 
 
 
-        @GetMapping
-        public ResponseEntity<ResponseWrapper> getAllScreens() {
-            List<ScreenDTO> screenDTOS = screenService.getAllScreens();
+        @PostMapping("/getAllScreensByFilter")
+        public ResponseEntity<ResponseWrapper> getAllScreensByFilter
+                (@RequestBody Map<String, Object> filter, Pageable pageable , @RequestParam(defaultValue = "true") boolean paginate) {
+            Map<String,Object> screenDTOS = screenService.getAllScreensByFilter(filter, pageable, paginate);
             return  response.send("Screen founded successfully", screenDTOS,HttpStatus.OK);
         }
 

@@ -4,33 +4,27 @@ import com.rahul.dto.SeatDTO;
 import com.rahul.response_wrapper.UniversalResponse;
 import com.rahul.services.SeatService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.rahul.entities.Seat;
 import com.rahul.response_wrapper.ResponseWrapper;
-import com.rahul.services.SeatServiceImp;
+
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/seats")
 @CrossOrigin(origins = "http://localhost:5173")
 public class SeatController {
-	
-	 @Autowired
-	    private SeatService seatService;
 
-     @Autowired
+    @Autowired
+    private SeatService seatService;
+
+    @Autowired
     UniversalResponse response;
 
 //	    @PostMapping("/screen/{screenId}")
@@ -57,22 +51,23 @@ public class SeatController {
 //	    }
 
 
-        @GetMapping
-        public ResponseEntity<ResponseWrapper> getAllSeats() {
-            List<SeatDTO> seatDTOS = seatService.getAllSeats();
-            return response.send("Seat founded successfully", seatDTOS, HttpStatus.OK);
-        }
+    @PostMapping("/getAllSeatsByFilter")
+    public ResponseEntity<ResponseWrapper> getAllSeatsByFilter(
+            @RequestBody Map<String, Object> filter, Pageable pageable, @RequestParam(defaultValue = "true") boolean paginate) {
+        Map<String, Object> seatDTOS = seatService.getAllSeatsByFilter(filter, pageable, paginate);
+        return response.send("Seat founded successfully", seatDTOS, HttpStatus.OK);
+    }
 //      @GetMapping("/{seatId}")
 //	    public ResponseEntity<ResponseWrapper> getSeatById(@PathVariable Long seatId) {
 //	        return seatService.getSeatById(seatId);
 //	    }
 
 
-        @GetMapping("/{seatId}")
-        public ResponseEntity<ResponseWrapper> getSeatById(@PathVariable Long seatId) {
-            SeatDTO seatDTO = seatService.getSeatById(seatId);
-            return response.send("Seat founded successfully", seatDTO, HttpStatus.OK);
-        }
+    @GetMapping("/{seatId}")
+    public ResponseEntity<ResponseWrapper> getSeatById(@PathVariable Long seatId) {
+        SeatDTO seatDTO = seatService.getSeatById(seatId);
+        return response.send("Seat founded successfully", seatDTO, HttpStatus.OK);
+    }
 
 
 //	    @GetMapping("/screen/{screenId}")
@@ -81,22 +76,22 @@ public class SeatController {
 //	    }
 
 
-        @GetMapping("/screen/{screenId}")
-        public ResponseEntity<ResponseWrapper> getSeatsByScreenId(@PathVariable Long screenId) {
-            SeatDTO seatDTO= seatService.getSeatsByScreenId(screenId);
-            return response.send("Seat founded successfully", seatDTO, HttpStatus.OK);
-        }
+    @GetMapping("/screen/{screenId}")
+    public ResponseEntity<ResponseWrapper> getSeatsByScreenId(@PathVariable Long screenId) {
+        SeatDTO seatDTO = seatService.getSeatsByScreenId(screenId);
+        return response.send("Seat founded successfully", seatDTO, HttpStatus.OK);
+    }
 
 //        @GetMapping("/screen/{showId}")
 //        public ResponseEntity<ResponseWrapper> getSeatsByShowId(@PathVariable Long showId) {
 //            return seatService.getSeatsByShowId(showId);
 //        }
 
-        @GetMapping("/screen/{showId}")
-        public ResponseEntity<ResponseWrapper> getSeatsByShowId(@PathVariable Long showId) {
-            List<SeatDTO> seatDTOS = seatService.getSeatsByShowId(showId);
-            return response.send("Seat founded successfully", seatDTOS, HttpStatus.OK);
-        }
+    @GetMapping("/screen/{showId}")
+    public ResponseEntity<ResponseWrapper> getSeatsByShowId(@PathVariable Long showId) {
+        List<SeatDTO> seatDTOS = seatService.getSeatsByShowId(showId);
+        return response.send("Seat founded successfully", seatDTOS, HttpStatus.OK);
+    }
 
 
 //        @PutMapping("/{seatId}")
@@ -108,14 +103,14 @@ public class SeatController {
 //	    }
 
 
-        @PutMapping("/{seatId}")
-        public ResponseEntity<ResponseWrapper> updateSeatById(
-                @PathVariable Long seatId,
-                @RequestBody Seat seat
-        ) {
-            SeatDTO seatDTO = seatService.updateSeatById(seatId, seat);
-            return response.send("Seat updated successfully", seatDTO, HttpStatus.OK);
-        }
+    @PutMapping("/{seatId}")
+    public ResponseEntity<ResponseWrapper> updateSeatById(
+            @PathVariable Long seatId,
+            @RequestBody Seat seat
+    ) {
+        SeatDTO seatDTO = seatService.updateSeatById(seatId, seat);
+        return response.send("Seat updated successfully", seatDTO, HttpStatus.OK);
+    }
 
 //	    @DeleteMapping("/{seatId}")
 //	    public ResponseEntity<ResponseWrapper> deleteSeatById(@PathVariable Long seatId) {
@@ -123,11 +118,11 @@ public class SeatController {
 //	    }
 
 
-        @DeleteMapping("/{seatId}")
-        public ResponseEntity<ResponseWrapper> deleteSeatById(@PathVariable Long seatId) {
-            SeatDTO seatDTO = seatService.deleteSeatById(seatId);
-            return response.send("Seat deleted successfully", seatDTO, HttpStatus.OK);
-        }
+    @DeleteMapping("/{seatId}")
+    public ResponseEntity<ResponseWrapper> deleteSeatById(@PathVariable Long seatId) {
+        SeatDTO seatDTO = seatService.deleteSeatById(seatId);
+        return response.send("Seat deleted successfully", seatDTO, HttpStatus.OK);
+    }
 
 
 //	    @PostMapping("/generate/{screenId}")
@@ -135,10 +130,10 @@ public class SeatController {
 //	        return seatService.generateSeats(screenId);
 //	    }
 
-        @PostMapping("/generate/{screenId}")
-        public ResponseEntity<ResponseWrapper> generateSeats(@PathVariable Long screenId) {
-            List<SeatDTO> seatDTOS = seatService.generateSeats(screenId);
-            return response.send("Seat deleted successfully", seatDTOS, HttpStatus.OK);
-        }
+    @PostMapping("/generate/{screenId}")
+    public ResponseEntity<ResponseWrapper> generateSeats(@PathVariable Long screenId) {
+        List<SeatDTO> seatDTOS = seatService.generateSeats(screenId);
+        return response.send("Seat deleted successfully", seatDTOS, HttpStatus.OK);
+    }
 
 }

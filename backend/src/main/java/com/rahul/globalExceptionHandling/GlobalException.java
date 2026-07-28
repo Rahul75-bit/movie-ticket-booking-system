@@ -5,6 +5,7 @@ import com.rahul.response_wrapper.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -44,6 +45,21 @@ public class GlobalException
                 .body(errorResponse);
     }
 
+    @ExceptionHandler(HttpMediaTypeException.class)
+    public ResponseEntity<ErrorResponse> mediaExceptionHandle(HttpMediaTypeException exception)
+    {
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .success(false)
+                .message("Media is not supported")
+                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .fieldErrors(null)
+                .build();
+        return  ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(errorResponse);
+    }
+
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleOtherExceptions(Exception exception)
     {
@@ -58,6 +74,7 @@ public class GlobalException
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(errorResponse);
     }
+
 
 
 

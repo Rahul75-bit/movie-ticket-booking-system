@@ -2,15 +2,17 @@ package com.rahul.services;
 
 import com.rahul.dto.MovieDTO;
 import com.rahul.entities.Movie;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Map;
 
 public interface MovieService {
 
 
-    MovieDTO addMovie(Movie movie);
+    MovieDTO addMovie(MovieDTO movieDTO);
 
-    List<MovieDTO> getAllMovies();
+    Map<String, Object> getAllMoviesByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate);
 
     MovieDTO getMovieById(Long id);
 

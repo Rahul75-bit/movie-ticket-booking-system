@@ -2,13 +2,18 @@ package com.rahul.services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.rahul.dto.MovieDTO;
 import com.rahul.dto.MovieShowDTO;
 import com.rahul.globalExceptionHandling.CustomException;
+import com.rahul.util.CustomQuerySpecification;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.util.CopyOnWriteLinkedHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -24,23 +29,23 @@ import com.rahul.response_wrapper.UniversalResponse;
 
 @Service
 public class MovieShowServiceImp implements MovieShowService {
-	
-	   @Autowired
-	    private MoviesShowRepository movieShowRepository;
 
-	    @Autowired
-	    private MovieRepository movieRepository;
+    @Autowired
+    private MoviesShowRepository movieShowRepository;
 
-	    @Autowired
-	    private ScreenRepository screenRepository;
+    @Autowired
+    private MovieRepository movieRepository;
 
-	    @Autowired
-	    private UniversalResponse response;
+    @Autowired
+    private ScreenRepository screenRepository;
 
-        ModelMapper modelMapper = new ModelMapper();
+    @Autowired
+    private UniversalResponse response;
+
+    ModelMapper modelMapper = new ModelMapper();
 
 
-        @Override
+    @Override
 //	    public ResponseEntity<ResponseWrapper> addShow(
 //	            Long movieId,
 //	            Long screenId,
@@ -67,34 +72,34 @@ public class MovieShowServiceImp implements MovieShowService {
 //	    }
 
 
-        public MovieShowDTO addShow(
-                Long movieId,
-                Long screenId,
-                MovieShow movieShow
-        ) {
-            MovieShowDTO movieShowDTO = new MovieShowDTO();
-            Optional<Movie> movieOptional = movieRepository.findById(movieId);
+    public MovieShowDTO addShow(
+            Long movieId,
+            Long screenId,
+            MovieShow movieShow
+    ) {
+        MovieShowDTO movieShowDTO = new MovieShowDTO();
+        Optional<Movie> movieOptional = movieRepository.findById(movieId);
 
-            if (movieOptional.isEmpty()) {
-              throw new CustomException("please add movie first", HttpStatus.NOT_FOUND);
-            }
-
-            Optional<Screen> screenOptional = screenRepository.findById(screenId);
-
-            if (screenOptional.isEmpty()) {
-                throw new CustomException("please add show first", HttpStatus.NOT_FOUND);
-            }
-
-            movieShow.setMovie(movieOptional.get());
-            movieShow.setScreen(screenOptional.get());
-
-            MovieShow savedShow = movieShowRepository.save(movieShow);
-
-            movieShowDTO = modelMapper.map(savedShow, MovieShowDTO.class);
-            return movieShowDTO;
-
-
+        if (movieOptional.isEmpty()) {
+            throw new CustomException("please add movie first", HttpStatus.NOT_FOUND);
         }
+
+        Optional<Screen> screenOptional = screenRepository.findById(screenId);
+
+        if (screenOptional.isEmpty()) {
+            throw new CustomException("please add show first", HttpStatus.NOT_FOUND);
+        }
+
+        movieShow.setMovie(movieOptional.get());
+        movieShow.setScreen(screenOptional.get());
+
+        MovieShow savedShow = movieShowRepository.save(movieShow);
+
+        movieShowDTO = modelMapper.map(savedShow, MovieShowDTO.class);
+        return movieShowDTO;
+
+
+    }
 
 
     @Override
@@ -106,26 +111,45 @@ public class MovieShowServiceImp implements MovieShowService {
 //	        );
 //	    }
 
-        public List<MovieShowDTO> getAllShows() {
-           List<MovieShowDTO> movieShowDTOS = new ArrayList<>();
-            List<MovieShow> existingMovieShows = movieShowRepository.findAll();
-            if (!existingMovieShows.isEmpty())
-            {
-                for (MovieShow movieShow:existingMovieShows)
-                {
-                    MovieShowDTO movieShowDTO = modelMapper.map(movieShow,MovieShowDTO.class);
+    public Map<String, Object> getAllShowsByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate) {
 
-                    movieShowDTOS.add(movieShowDTO);
-                }
+        Page<MovieShow> moviePage;
+        List<MovieShow> movieShows;
+        List<MovieShowDTO> movieShowDTOS = new ArrayList<>();
+        long totalElements;
 
-            }else {
-                throw  new CustomException("Please add movie", HttpStatus.NOT_FOUND);
+        CustomQuerySpecification<MovieShow> querySpecification = CustomQuerySpecification.getInstance(filter);
+
+        if (paginate) {
+            moviePage = movieShowRepository.findAll(querySpecification, pageable);
+            movieShows = moviePage.getContent();
+            totalElements = moviePage.getTotalElements();
+        } else {
+            movieShows = movieShowRepository.findAll(querySpecification);
+            totalElements = movieShows.size();
+        }
+
+        List<MovieShow> existingMovieShows = movieShowRepository.findAll();
+        if (!existingMovieShows.isEmpty()) {
+            for (MovieShow movieShow : existingMovieShows) {
+                MovieShowDTO movieShowDTO = modelMapper.map(movieShow, MovieShowDTO.class);
+
+                movieShowDTOS.add(movieShowDTO);
             }
-            return movieShowDTOS;
+
+        } else {
+            throw new CustomException("Please add movie", HttpStatus.NOT_FOUND);
         }
 
 
-        @Override
+        Map<String, Object> map = new CopyOnWriteLinkedHashMap<>();
+        map.put("movieShowDTOS", movieShowDTOS);
+        map.put("total elements", totalElements);
+        return map;
+    }
+
+
+    @Override
 //	    public ResponseEntity<ResponseWrapper> getShowById(Long showId) {
 //	        Optional<MovieShow> existingShow = movieShowRepository.findById(showId);
 //
@@ -136,25 +160,23 @@ public class MovieShowServiceImp implements MovieShowService {
 //	        return response.send("Show not found with id " + showId, null, HttpStatus.NOT_FOUND);
 //	    }
 
-        public MovieShowDTO getShowById(Long showId) {
-               MovieShowDTO movieShowDTO = new MovieShowDTO();
-                Optional<MovieShow> existingShow = movieShowRepository.findById(showId);
+    public MovieShowDTO getShowById(Long showId) {
+        MovieShowDTO movieShowDTO = new MovieShowDTO();
+        Optional<MovieShow> existingShow = movieShowRepository.findById(showId);
 
-            if (existingShow.isPresent()) {
-                MovieShow show = existingShow.get();
-                movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
+        if (existingShow.isPresent()) {
+            MovieShow show = existingShow.get();
+            movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
 
-            }
-
-           else {
-            throw  new CustomException("Movie not exists with this id: " + showId, HttpStatus.NOT_FOUND);
-            }
-
-           return movieShowDTO;
+        } else {
+            throw new CustomException("Movie not exists with this id: " + showId, HttpStatus.NOT_FOUND);
         }
 
+        return movieShowDTO;
+    }
 
-        @Override
+
+    @Override
 //	    public ResponseEntity<ResponseWrapper> updateShowById(
 //	            Long showId,
 //	            Long movieId,
@@ -192,48 +214,48 @@ public class MovieShowServiceImp implements MovieShowService {
 //	        return response.send("Show updated successfully", updatedShow, HttpStatus.OK);
 //	    }
 
-        public MovieShowDTO updateShowById(
-                Long showId,
-                Long movieId,
-                Long screenId,
-                MovieShow movieShow
-        ) {
+    public MovieShowDTO updateShowById(
+            Long showId,
+            Long movieId,
+            Long screenId,
+            MovieShow movieShow
+    ) {
 
-            MovieShowDTO movieShowDTO = new MovieShowDTO();
-            Optional<MovieShow> existingShowOptional = movieShowRepository.findById(showId);
+        MovieShowDTO movieShowDTO = new MovieShowDTO();
+        Optional<MovieShow> existingShowOptional = movieShowRepository.findById(showId);
 
-            if (existingShowOptional.isEmpty()) {
-                throw new CustomException("Show not found with id " + showId, HttpStatus.NOT_FOUND);
-            }
-
-            Optional<Movie> movieOptional = movieRepository.findById(movieId);
-
-            if (movieOptional.isEmpty()) {
-                throw new CustomException("Movie not found with id " + movieId, HttpStatus.NOT_FOUND);
-            }
-
-            Optional<Screen> screenOptional = screenRepository.findById(screenId);
-
-            if (screenOptional.isEmpty()) {
-               throw new CustomException("Screen not found with id " + screenId, HttpStatus.NOT_FOUND);
-            }
-
-            MovieShow existingShow = existingShowOptional.get();
-
-            existingShow.setShowDate(movieShow.getShowDate());
-            existingShow.setShowTime(movieShow.getShowTime());
-            existingShow.setTicketPrice(movieShow.getTicketPrice());
-            existingShow.setMovie(movieOptional.get());
-            existingShow.setScreen(screenOptional.get());
-
-            MovieShow updatedShow = movieShowRepository.save(existingShow);
-
-           movieShowDTO = modelMapper.map(updatedShow, MovieShowDTO.class);
-           return  movieShowDTO;
+        if (existingShowOptional.isEmpty()) {
+            throw new CustomException("Show not found with id " + showId, HttpStatus.NOT_FOUND);
         }
 
+        Optional<Movie> movieOptional = movieRepository.findById(movieId);
 
-        @Override
+        if (movieOptional.isEmpty()) {
+            throw new CustomException("Movie not found with id " + movieId, HttpStatus.NOT_FOUND);
+        }
+
+        Optional<Screen> screenOptional = screenRepository.findById(screenId);
+
+        if (screenOptional.isEmpty()) {
+            throw new CustomException("Screen not found with id " + screenId, HttpStatus.NOT_FOUND);
+        }
+
+        MovieShow existingShow = existingShowOptional.get();
+
+        existingShow.setShowDate(movieShow.getShowDate());
+        existingShow.setShowTime(movieShow.getShowTime());
+        existingShow.setTicketPrice(movieShow.getTicketPrice());
+        existingShow.setMovie(movieOptional.get());
+        existingShow.setScreen(screenOptional.get());
+
+        MovieShow updatedShow = movieShowRepository.save(existingShow);
+
+        movieShowDTO = modelMapper.map(updatedShow, MovieShowDTO.class);
+        return movieShowDTO;
+    }
+
+
+    @Override
 //	    public ResponseEntity<ResponseWrapper> deleteShowById(Long showId) {
 //	        Optional<MovieShow> existingShow = movieShowRepository.findById(showId);
 //
@@ -248,26 +270,25 @@ public class MovieShowServiceImp implements MovieShowService {
 //	        return response.send("Show not found with id " + showId, null, HttpStatus.NOT_FOUND);
 //	    }
 
-        public MovieShowDTO deleteShowById(Long showId) {
+    public MovieShowDTO deleteShowById(Long showId) {
 
-            MovieShowDTO movieShowDTO = new MovieShowDTO();
-            Optional<MovieShow> existingShow = movieShowRepository.findById(showId);
+        MovieShowDTO movieShowDTO = new MovieShowDTO();
+        Optional<MovieShow> existingShow = movieShowRepository.findById(showId);
 
-            if (existingShow.isPresent()) {
-                MovieShow show = existingShow.get();
+        if (existingShow.isPresent()) {
+            MovieShow show = existingShow.get();
 
-                movieShowRepository.deleteById(showId);
-                movieShowDTO = modelMapper.map(show,MovieShowDTO.class);
+            movieShowRepository.deleteById(showId);
+            movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
 
-               }
-            else {
-                throw new CustomException("Please enter correct shoow id", HttpStatus.NOT_FOUND);
-            }
-
-            return movieShowDTO;
+        } else {
+            throw new CustomException("Please enter correct shoow id", HttpStatus.NOT_FOUND);
         }
 
-        @Override
+        return movieShowDTO;
+    }
+
+    @Override
 //	    public ResponseEntity<ResponseWrapper> getShowsByMovieId(Long movieId)
 //	    {
 //	        return response.send(
@@ -278,25 +299,22 @@ public class MovieShowServiceImp implements MovieShowService {
 //	    }
 
 
-        public MovieShowDTO getShowsByMovieId(Long movieId)
-        {
-            MovieShowDTO movieShowDTO = new MovieShowDTO();
-           Optional<MovieShow> movieShow =  movieShowRepository.findById(movieId);
-           if (movieShow.isPresent())
-           {
-             MovieShow show=  movieShow.get();
-             movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
+    public MovieShowDTO getShowsByMovieId(Long movieId) {
+        MovieShowDTO movieShowDTO = new MovieShowDTO();
+        Optional<MovieShow> movieShow = movieShowRepository.findById(movieId);
+        if (movieShow.isPresent()) {
+            MovieShow show = movieShow.get();
+            movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
 
 
-           }
-           else {
-               throw new CustomException("Please enter correct movie id", HttpStatus.NOT_FOUND);
-           }
-           return movieShowDTO;
-
+        } else {
+            throw new CustomException("Please enter correct movie id", HttpStatus.NOT_FOUND);
         }
+        return movieShowDTO;
 
-        @Override
+    }
+
+    @Override
 //	    public ResponseEntity<ResponseWrapper> getShowsByTheaterId(Long theaterId) {
 //	        return response.send(
 //	                "Shows found successfully",
@@ -305,21 +323,18 @@ public class MovieShowServiceImp implements MovieShowService {
 //	        );
 //	    }
 
-        public MovieShowDTO getShowsByTheaterId(Long theaterId)
-        {
-            MovieShowDTO movieShowDTO = new MovieShowDTO();
-           Optional<MovieShow> movieShow = movieShowRepository.findById(theaterId);
-           if (movieShow.isPresent())
-           {
-               MovieShow show = movieShow.get();
-               movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
+    public MovieShowDTO getShowsByTheaterId(Long theaterId) {
+        MovieShowDTO movieShowDTO = new MovieShowDTO();
+        Optional<MovieShow> movieShow = movieShowRepository.findById(theaterId);
+        if (movieShow.isPresent()) {
+            MovieShow show = movieShow.get();
+            movieShowDTO = modelMapper.map(show, MovieShowDTO.class);
 
-           }
-           else {
-               throw new CustomException("Please enter correct theater id", HttpStatus.NOT_FOUND);
-           }
-           return  movieShowDTO;
-
+        } else {
+            throw new CustomException("Please enter correct theater id", HttpStatus.NOT_FOUND);
         }
+        return movieShowDTO;
+
+    }
 
 }

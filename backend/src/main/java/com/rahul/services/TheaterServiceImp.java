@@ -1,33 +1,38 @@
 package com.rahul.services;
 
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-import com.rahul.dto.BookingDTO;
+
 import com.rahul.dto.TheaterDTO;
-import com.rahul.entities.Booking;
+
+import com.rahul.util.CustomQuerySpecification;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.util.CopyOnWriteLinkedHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.rahul.entities.Theater;
 import com.rahul.repositories.TheaterRepository;
-import com.rahul.response_wrapper.ResponseWrapper;
+
 import com.rahul.response_wrapper.UniversalResponse;
 
 @Service
-public class TheaterServiceImp implements TheaterService{
+public class TheaterServiceImp implements TheaterService {
 
-	  @Autowired
-	    private TheaterRepository theaterRepository;
+    @Autowired
+    private TheaterRepository theaterRepository;
 
-	    @Autowired
-	    private UniversalResponse response;
+    @Autowired
+    private UniversalResponse response;
 
-        ModelMapper modelMapper = new ModelMapper();
+    ModelMapper modelMapper = new ModelMapper();
 
 //        @Override
 //	    public ResponseEntity<ResponseWrapper> addTheater(Theater theater) {
@@ -39,7 +44,7 @@ public class TheaterServiceImp implements TheaterService{
     public TheaterDTO addTheater(Theater theater) {
         Theater savedTheater = theaterRepository.save(theater);
 
-        TheaterDTO theaterDTO =modelMapper.map(savedTheater, TheaterDTO.class);
+        TheaterDTO theaterDTO = modelMapper.map(savedTheater, TheaterDTO.class);
 
         return theaterDTO;
     }
@@ -49,23 +54,40 @@ public class TheaterServiceImp implements TheaterService{
 //	        return response.send("Theaters found successfully", theaterRepository.findAll(), HttpStatus.OK);
 //	    }
 
-        @Override
-        public List<TheaterDTO> getAllTheaters()
-        {
+    @Override
+    public Map<String, Object> getAllTheatersByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate) {
 
-            List<Theater> addedTheaters = theaterRepository.findAll();
+        Page<Theater> theaterPage;
+        List<Theater> theaters;
+        List<TheaterDTO> theaterDTOS = new ArrayList<>();
+        long totalElements;
 
-            List<TheaterDTO> theaterDTOS= new ArrayList<>();
+        CustomQuerySpecification<Theater> querySpecification = CustomQuerySpecification.getInstance(filter);
 
-            for (Theater theater : addedTheaters)
-            {
-                TheaterDTO theaterDTO =modelMapper.map(theater,TheaterDTO.class);
 
-                theaterDTOS.add(theaterDTO);
-            }
-
-                return theaterDTOS;
+        if (paginate) {
+            theaterPage = theaterRepository.findAll(querySpecification, pageable);
+            theaters = theaterPage.getContent();
+            totalElements = theaterPage.getTotalElements();
+        } else {
+            theaters = theaterRepository.findAll(querySpecification);
+            totalElements = theaters.size();
         }
+
+        List<Theater> addedTheaters = theaterRepository.findAll();
+
+        for (Theater theater : addedTheaters) {
+            TheaterDTO theaterDTO = modelMapper.map(theater, TheaterDTO.class);
+
+            theaterDTOS.add(theaterDTO);
+        }
+
+
+        Map<String, Object> map = new CopyOnWriteLinkedHashMap<>();
+        map.put("theaterDTO", theaterDTOS);
+        map.put("total elements", totalElements);
+        return map;
+    }
 
 //    @Override
 //	    public ResponseEntity<ResponseWrapper> getTheaterById(Long id) {
@@ -78,21 +100,19 @@ public class TheaterServiceImp implements TheaterService{
 //	        return response.send("Theater not found with id " + id, null, HttpStatus.NOT_FOUND);
 //	    }
 
-        @Override
-        public TheaterDTO getTheaterById(Long id)
-        {
+    @Override
+    public TheaterDTO getTheaterById(Long id) {
 
-            TheaterDTO theaterDTO = new TheaterDTO();
-            Optional<Theater> existingTheater = theaterRepository.findById(id);
+        TheaterDTO theaterDTO = new TheaterDTO();
+        Optional<Theater> existingTheater = theaterRepository.findById(id);
 
-            if (existingTheater.isPresent())
-            {
+        if (existingTheater.isPresent()) {
 
-                Theater theater = existingTheater.get();
-                theaterDTO = modelMapper.map(theater,TheaterDTO.class);
-            }
-                return theaterDTO;
+            Theater theater = existingTheater.get();
+            theaterDTO = modelMapper.map(theater, TheaterDTO.class);
         }
+        return theaterDTO;
+    }
 
 
 //        @Override
@@ -114,30 +134,28 @@ public class TheaterServiceImp implements TheaterService{
 //	        return response.send("Theater not found with id " + id, null, HttpStatus.NOT_FOUND);
 //	    }
 
-        @Override
-        public TheaterDTO updateTheaterById(Theater theater, Long id)
-        {
+    @Override
+    public TheaterDTO updateTheaterById(Theater theater, Long id) {
 
-            TheaterDTO theaterDTO = new TheaterDTO();
-            Optional<Theater> existingTheater = theaterRepository.findById(id);
+        TheaterDTO theaterDTO = new TheaterDTO();
+        Optional<Theater> existingTheater = theaterRepository.findById(id);
 
-            if (existingTheater.isPresent())
-            {
-                Theater updatedTheater = existingTheater.get();
+        if (existingTheater.isPresent()) {
+            Theater updatedTheater = existingTheater.get();
 
-                updatedTheater.setName(theater.getName());
-                updatedTheater.setAddress(theater.getAddress());
-                updatedTheater.setTheaterImgUrl(theater.getTheaterImgUrl());
+            updatedTheater.setName(theater.getName());
+            updatedTheater.setAddress(theater.getAddress());
+            updatedTheater.setTheaterImgUrl(theater.getTheaterImgUrl());
 
-                Theater savedTheater = theaterRepository.save(updatedTheater);
+            Theater savedTheater = theaterRepository.save(updatedTheater);
 
-                theaterDTO=modelMapper.map(savedTheater,TheaterDTO.class);
-
-            }
-                return theaterDTO;
-
+            theaterDTO = modelMapper.map(savedTheater, TheaterDTO.class);
 
         }
+        return theaterDTO;
+
+
+    }
 
 //        @Override
 //	    public ResponseEntity<ResponseWrapper> deleteTheaterById(Long id) {
@@ -153,22 +171,19 @@ public class TheaterServiceImp implements TheaterService{
 //	        return response.send("Theater not found with id " + id, null, HttpStatus.NOT_FOUND);
 //	    }
 
-        @Override
-        public TheaterDTO deleteTheaterById(Long id)
-        {
-            TheaterDTO theaterDTO = new TheaterDTO();
-            Optional<Theater> existingTheater = theaterRepository.findById(id);
+    @Override
+    public TheaterDTO deleteTheaterById(Long id) {
+        TheaterDTO theaterDTO = new TheaterDTO();
+        Optional<Theater> existingTheater = theaterRepository.findById(id);
 
-            if (existingTheater.isPresent())
-            {
-                Theater theater = existingTheater.get();
-                theaterRepository.deleteById(id);
+        if (existingTheater.isPresent()) {
+            Theater theater = existingTheater.get();
+            theaterRepository.deleteById(id);
 
-                theaterDTO = modelMapper.map(theater, TheaterDTO.class);
-            }
-                return theaterDTO;
+            theaterDTO = modelMapper.map(theater, TheaterDTO.class);
         }
-
+        return theaterDTO;
+    }
 
 
 //        @Override
@@ -180,21 +195,20 @@ public class TheaterServiceImp implements TheaterService{
 //	        );
 //	    }
 
-        @Override
-        public List<TheaterDTO> getAllTheatersForUser()
-        {
-           List<Theater> existingTheatersByUser=  theaterRepository.findAll();
+    @Override
+    public List<TheaterDTO> getAllTheatersForUser() {
+        List<Theater> existingTheatersByUser = theaterRepository.findAll();
 
-           List<TheaterDTO> theaterDTOS = new ArrayList<>();
-           if(!existingTheatersByUser.isEmpty()) {
-               for (Theater theater : existingTheatersByUser) {
-                   TheaterDTO theaterDTO = modelMapper.map(theater, TheaterDTO.class);
+        List<TheaterDTO> theaterDTOS = new ArrayList<>();
+        if (!existingTheatersByUser.isEmpty()) {
+            for (Theater theater : existingTheatersByUser) {
+                TheaterDTO theaterDTO = modelMapper.map(theater, TheaterDTO.class);
 
-                   theaterDTOS.add(theaterDTO);
-               }
-           }
-           return theaterDTOS;
+                theaterDTOS.add(theaterDTO);
+            }
         }
+        return theaterDTOS;
+    }
 
 
 //    @Override
@@ -206,21 +220,19 @@ public class TheaterServiceImp implements TheaterService{
 //	        );
 //	    }
 
-        @Override
-        public List<TheaterDTO> getTheatersByCity(String city)
-        {
+    @Override
+    public List<TheaterDTO> getTheatersByCity(String city) {
 
-             List<TheaterDTO> theaterDTOS = new ArrayList<>();
+        List<TheaterDTO> theaterDTOS = new ArrayList<>();
 
-             List<Theater> existingTheaters =theaterRepository.findByCityIgnoreCase(city);
+        List<Theater> existingTheaters = theaterRepository.findByCityIgnoreCase(city);
 
-             for (Theater theater : existingTheaters)
-             {
-                 TheaterDTO theaterDTO = modelMapper.map(theater, TheaterDTO.class);
+        for (Theater theater : existingTheaters) {
+            TheaterDTO theaterDTO = modelMapper.map(theater, TheaterDTO.class);
 
-                 theaterDTOS.add(theaterDTO);
-             }
-                 return  theaterDTOS;
-
+            theaterDTOS.add(theaterDTO);
         }
+        return theaterDTOS;
+
+    }
 }

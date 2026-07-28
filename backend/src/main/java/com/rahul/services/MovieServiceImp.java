@@ -2,12 +2,20 @@ package com.rahul.services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+
 import com.rahul.dto.MovieDTO;
+import com.rahul.entities.Booking;
 import com.rahul.globalExceptionHandling.CustomException;
+import com.rahul.util.CustomQuerySpecification;
 import org.modelmapper.ModelMapper;
+
+import org.modelmapper.internal.util.CopyOnWriteLinkedHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 
 
@@ -22,15 +30,15 @@ import com.rahul.response_wrapper.UniversalResponse;
 
 @Service
 public class MovieServiceImp implements MovieService {
-	
-	@Autowired
-	MovieRepository movieRepository;
-	
-	@Autowired
-	UniversalResponse response;
-	
-	
-	ModelMapper modelMapper = new ModelMapper();
+
+    @Autowired
+    MovieRepository movieRepository;
+
+    @Autowired
+    UniversalResponse response;
+
+
+    ModelMapper modelMapper = new ModelMapper();
 
     @Override
 //	public ResponseEntity<ResponseWrapper> addMovie(Movie movie)
@@ -38,7 +46,6 @@ public class MovieServiceImp implements MovieService {
 //		Movie savedMovie=movieRepository.save(movie);
 //		return response.send("Movie Saved", savedMovie, HttpStatus.OK);
 //	}
-
 
 
 //    public ResponseEntity<ResponseWrapper> addMovie(Movie movie) {
@@ -53,10 +60,7 @@ public class MovieServiceImp implements MovieService {
 //    }
 
 
-    public MovieDTO addMovie(Movie movie)
-    {
-
-        MovieDTO movieDTO = new MovieDTO();
+    public MovieDTO addMovie(MovieDTO movieDTO) {
 
         Movie movies = new Movie();
 
@@ -68,9 +72,9 @@ public class MovieServiceImp implements MovieService {
 
         Movie addedMovie = movieRepository.save(movies);
 
-        movieDTO = modelMapper.map(addedMovie,MovieDTO.class);
+        MovieDTO savedMovieDTO1 = modelMapper.map(addedMovie, MovieDTO.class);
 
-        return movieDTO;
+        return savedMovieDTO1;
     }
 //
 
@@ -86,20 +90,39 @@ public class MovieServiceImp implements MovieService {
 //	}
 
     @Override
-    public List<MovieDTO> getAllMovies()
-    {
-            List<MovieDTO> movieDTOS = new ArrayList<>();
-            List<Movie> movieList =  movieRepository.findAll();
-          if (!movieList.isEmpty())
-          {
-             for ( Movie movie : movieList)
-             {
-                 MovieDTO movieDTO = modelMapper.map(movie, MovieDTO.class);
+    public Map<String, Object> getAllMoviesByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate) {
 
-                 movieDTOS.add(movieDTO);
-             }
-          }
-         return movieDTOS;
+        Page<Movie> moviePage;
+        List<Movie> movies;
+        List<MovieDTO> movieDTOS = new ArrayList<>();
+        long totalElements;
+
+        CustomQuerySpecification<Movie> querySpecification = CustomQuerySpecification.getInstance(filter);
+
+        if (paginate) {
+            moviePage = movieRepository.findAll(querySpecification, pageable);
+            movies = moviePage.getContent();
+            totalElements = moviePage.getTotalElements();
+        } else {
+            movies = movieRepository.findAll(querySpecification);
+            totalElements = movies.size();
+        }
+
+
+        if (!movies.isEmpty()) {
+            for (Movie movie : movies) {
+                MovieDTO movieDTO = modelMapper.map(movie, MovieDTO.class);
+
+                movieDTOS.add(movieDTO);
+            }
+        } else {
+            throw new CustomException("Please add movies", HttpStatus.NOT_FOUND);
+        }
+
+        Map<String, Object> map = new CopyOnWriteLinkedHashMap<>();
+        map.put("movieDTOS", movieDTOS);
+        map.put("total elements", totalElements);
+        return map;
     }
 
 
@@ -154,65 +177,45 @@ public class MovieServiceImp implements MovieService {
 
             return modelMapper.map(savedMovie, MovieDTO.class);
 
-        }
-        else
-        {
-            throw new CustomException("Movie not exists with id : " + id,HttpStatus.NOT_FOUND);
+        } else {
+            throw new CustomException("Movie not exists with id : " + id, HttpStatus.NOT_FOUND);
         }
     }
 
     @Override
-	public MovieDTO deleteMovieById(Long id)
-	{
+    public MovieDTO deleteMovieById(Long id) {
         MovieDTO movieDTO;
-		Optional<Movie> existingMovie = movieRepository.findById(id);
+        Optional<Movie> existingMovie = movieRepository.findById(id);
 
-		if(existingMovie.isPresent())
-		{
-			Movie movie = existingMovie.get();
+        if (existingMovie.isPresent()) {
+            Movie movie = existingMovie.get();
 
-			movieRepository.deleteById(id);
+            movieRepository.deleteById(id);
 
             movieDTO = modelMapper.map(movie, MovieDTO.class);
 
 
-		}
-		else
-		{
-            throw  new CustomException("Movie not exists with id : " + id, HttpStatus.NOT_FOUND);
-		}
+        } else {
+            throw new CustomException("Movie not exists with id : " + id, HttpStatus.NOT_FOUND);
+        }
 
         return movieDTO;
-	}
+    }
 
     @Override
-	public MovieDTO getMovieById(Long id)
-	{
-            MovieDTO movieDTO = new MovieDTO();
-	    	Optional<Movie> existingMovie = movieRepository.findById(id);
+    public MovieDTO getMovieById(Long id) {
+        MovieDTO movieDTO = new MovieDTO();
+        Optional<Movie> existingMovie = movieRepository.findById(id);
 
-		if(existingMovie.isPresent())
-		{
-			Movie movie = existingMovie.get();
+        if (existingMovie.isPresent()) {
+            Movie movie = existingMovie.get();
 
-			movieDTO = modelMapper.map(movie,MovieDTO.class);
-		}
-		else
-		{
-            throw  new CustomException("Movie not exists with id : " + id, HttpStatus.NOT_FOUND);
-		}
+            movieDTO = modelMapper.map(movie, MovieDTO.class);
+        } else {
+            throw new CustomException("Movie not exists with id : " + id, HttpStatus.NOT_FOUND);
+        }
         return movieDTO;
-	}
-
-
-
-
-
-
-
-
-
-
+    }
 
 
 }

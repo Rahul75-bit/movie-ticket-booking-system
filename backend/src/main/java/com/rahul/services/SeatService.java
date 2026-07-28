@@ -2,16 +2,17 @@ package com.rahul.services;
 
 import com.rahul.dto.SeatDTO;
 import com.rahul.entities.Seat;
-import com.rahul.response_wrapper.ResponseWrapper;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Pageable;
+
 
 import java.util.List;
+import java.util.Map;
 
 public interface SeatService {
 
     SeatDTO addSeat(Long screenId, Seat seat);
 
-    List<SeatDTO> getAllSeats();
+   Map<String, Object> getAllSeatsByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate);
 
     SeatDTO getSeatById(Long seatId);
 

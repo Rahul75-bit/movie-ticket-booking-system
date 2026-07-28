@@ -1,19 +1,22 @@
 package com.rahul.services;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
-import com.rahul.dto.ScreenDTO;
+import java.util.*;
+
+
 import com.rahul.dto.SeatDTO;
 import com.rahul.globalExceptionHandling.CustomException;
+import com.rahul.util.CustomQuerySpecification;
 import org.modelmapper.ModelMapper;
+import org.modelmapper.internal.util.CopyOnWriteLinkedHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+
 import org.springframework.stereotype.Service;
 
-import com.rahul.dto.SeatResponseDto;
+
 import com.rahul.entities.MovieShow;
 import com.rahul.entities.Screen;
 import com.rahul.entities.Seat;
@@ -21,7 +24,7 @@ import com.rahul.repositories.BookingSeatRepository;
 import com.rahul.repositories.MoviesShowRepository;
 import com.rahul.repositories.ScreenRepository;
 import com.rahul.repositories.SeatRepository;
-import com.rahul.response_wrapper.ResponseWrapper;
+
 import com.rahul.response_wrapper.UniversalResponse;
 
 @Service
@@ -94,16 +97,30 @@ public class SeatServiceImp implements SeatService {
 //	    }
 
 
-        public List<SeatDTO> getAllSeats() {
-          List<Seat> seats= seatRepository.findAll();
-          List<SeatDTO> seatDTOS = new ArrayList<>();
+        public Map<String , Object> getAllSeatsByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate) {
+
+            Page<Seat> seatPage;
+            List<Seat> seats;
+            List<SeatDTO> seatDTOS = new ArrayList<>();
+            long totalElements;
+
+            CustomQuerySpecification<Seat> querySpecification = CustomQuerySpecification.getInstance(filter);
+
+            if (paginate) {
+                seatPage = seatRepository.findAll(querySpecification,pageable);
+                seats = seatPage.getContent();
+                totalElements = seatPage.getTotalElements();
+            } else {
+                seats = seatRepository.findAll(querySpecification);
+                totalElements = seats.size();
+            }
+          List<Seat> seats1= seatRepository.findAll();
 
           if (!seats.isEmpty())
           {
-              for (Seat seat:seats)
+              for (Seat seat:seats1)
               {
-                  SeatDTO seatDTO = new SeatDTO();
-                  seatDTO = modelMapper.map(seat, SeatDTO.class);
+                  SeatDTO seatDTO =  modelMapper.map(seat, SeatDTO.class);
                   seatDTOS.add(seatDTO);
               }
           }
@@ -111,7 +128,12 @@ public class SeatServiceImp implements SeatService {
           {
               throw  new CustomException("Screen not found", HttpStatus.NOT_FOUND);
           }
-          return  seatDTOS;
+
+            Map<String, Object> map = new CopyOnWriteLinkedHashMap<>();
+            map.put("seatDTOS", seatDTOS);
+            map.put("total elements", totalElements);
+            return map;
+
         }
 
         @Override

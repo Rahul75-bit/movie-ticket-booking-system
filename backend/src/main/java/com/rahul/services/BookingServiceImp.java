@@ -1,31 +1,32 @@
 package com.rahul.services;
 
 import com.rahul.globalExceptionHandling.CustomException;
+import com.rahul.repositories.*;
+import com.rahul.util.CustomQuerySpecification;
+import org.modelmapper.internal.util.CopyOnWriteLinkedHashMap;
+import org.springframework.data.domain.Page;
+
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.rahul.dto.BookingDTO;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
+
 
 import com.rahul.entities.Booking;
 import com.rahul.entities.BookingSeat;
 import com.rahul.entities.MovieShow;
 import com.rahul.entities.Seat;
 import com.rahul.entities.User;
-import com.rahul.repositories.BookingRepository;
-import com.rahul.repositories.BookingSeatRepository;
-import com.rahul.repositories.MoviesShowRepository;
-import com.rahul.repositories.SeatRepository;
-import com.rahul.repositories.UserRepository;
-import com.rahul.response_wrapper.ResponseWrapper;
+
 import com.rahul.response_wrapper.UniversalResponse;
 
 
@@ -54,10 +55,6 @@ public class BookingServiceImp implements BookingService {
     ModelMapper modelMapper = new ModelMapper();
 
 
-
-
-
-//    USERID=1 "screenId": 1,
     @Override
     public BookingDTO createBooking(Long userId, Long showId, List<Long> seatIds) {
 
@@ -116,10 +113,10 @@ public class BookingServiceImp implements BookingService {
 
         Booking savedBooking = bookingRepository.save(booking);
 
-        BookingDTO bookingDTO = modelMapper.map(savedBooking,BookingDTO.class );
+        BookingDTO bookingDTO = modelMapper.map(savedBooking, BookingDTO.class);
 
 
-            for (Long seatId : seatIds) {
+        for (Long seatId : seatIds) {
             Seat seat = seatRepository.findById(seatId).get();
 
             BookingSeat bookingSeat = new BookingSeat();
@@ -134,69 +131,80 @@ public class BookingServiceImp implements BookingService {
     }
 
 
+    @Override
+    public Map<String, Object> getAllBookingsByFilter(Map<String, Object> filter, Pageable pageable , boolean paginate) {
 
-@Override
+        Page<Booking> bookingPage;
+        List<Booking> bookings;
+        List<BookingDTO> bookingDTOS = new ArrayList<>();
+        long totalElements;
 
-public List<BookingDTO> getAllBookings() {
+        CustomQuerySpecification<Booking> querySpecification = CustomQuerySpecification.getInstance(filter);
 
-    List<Booking> bookedBooking = bookingRepository.findAll();
+        if(paginate){
+            bookingPage = bookingRepository.findAll(querySpecification, pageable);
+            bookings = bookingPage.getContent();
+            totalElements = bookingPage.getTotalElements();
+        }else{
+            bookings = bookingRepository.findAll(querySpecification);
+            totalElements = bookings.size();
+        }
 
-    if (bookedBooking.isEmpty())
-    {
-        throw new CustomException("No bookings are founded", HttpStatus.NOT_FOUND);
-    }
+        if (bookings.isEmpty()) {
+            throw new CustomException("No bookings are found", HttpStatus.NOT_FOUND);
+        }
 
-    List<BookingDTO> bookingDTOS = new ArrayList<>();
-
-    for (Booking booking : bookedBooking) {
-        BookingDTO bookingDTO = modelMapper.map(booking, BookingDTO.class);
-
-        bookingDTOS.add(bookingDTO);
-    }
-    return bookingDTOS;
-
-}
-
-
-@Override
-public BookingDTO getBookingById(Long bookingId) {
-    BookingDTO bookingDTO = new BookingDTO();
-
-    Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
-
-    if (bookingOptional.isPresent()) {
-
-        Booking booking = bookingOptional.get();
-
-        bookingDTO = modelMapper.map(booking, BookingDTO.class);
-    }
-    else  {
-        throw new CustomException("No bookings are founded", HttpStatus.NOT_FOUND);
-    }
-
-    return bookingDTO;
-}
-
-
-@Override
-
-public List<BookingDTO> getBookingsByUserId(Long userId) {
-
-    List<Booking> existingBookings = bookingRepository.findByUserUserIdAndHiddenByUserFalse(userId);
-    List<BookingDTO> bookingDTOS = new ArrayList<>();
-
-    if (!existingBookings.isEmpty()) {
-
-        for (Booking booking : existingBookings) {
+        for (Booking booking : bookings) {
             BookingDTO bookingDTO = modelMapper.map(booking, BookingDTO.class);
             bookingDTOS.add(bookingDTO);
         }
+
+        Map<String, Object> map = new CopyOnWriteLinkedHashMap<>();
+        map.put("bookingDTOS", bookingDTOS);
+        map.put("total elements", totalElements);
+        return map;
+
     }
-    return bookingDTOS;
-}
 
 
-@Override
+    @Override
+    public BookingDTO getBookingById(Long bookingId) {
+        BookingDTO bookingDTO = new BookingDTO();
+
+        Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
+
+        if (bookingOptional.isPresent()) {
+
+            Booking booking = bookingOptional.get();
+
+            bookingDTO = modelMapper.map(booking, BookingDTO.class);
+        } else {
+            throw new CustomException("No bookings are founded", HttpStatus.NOT_FOUND);
+        }
+
+        return bookingDTO;
+    }
+
+
+    @Override
+
+    public List<BookingDTO> getBookingsByUserId(Long userId) {
+
+        List<Booking> existingBookings = bookingRepository.findByUserUserIdAndHiddenByUserFalse(userId);
+        List<BookingDTO> bookingDTOS = new ArrayList<>();
+
+        if (!existingBookings.isEmpty()) {
+
+            for (Booking booking : existingBookings) {
+                BookingDTO bookingDTO = modelMapper.map(booking, BookingDTO.class);
+                bookingDTOS.add(bookingDTO);
+            }
+        }
+        return bookingDTOS;
+    }
+
+
+    @Override
 //    public ResponseEntity<ResponseWrapper> cancelBooking(Long bookingId) {
 //        Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
 //
@@ -221,31 +229,31 @@ public List<BookingDTO> getBookingsByUserId(Long userId) {
 //        );
 //    }
 
-public BookingDTO cancelBooking(Long bookingId) {
+    public BookingDTO cancelBooking(Long bookingId) {
 
-    BookingDTO bookingDTO = new BookingDTO();
+        BookingDTO bookingDTO = new BookingDTO();
 
-    Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
+        Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
 
-    if (bookingOptional.isPresent()) {
+        if (bookingOptional.isPresent()) {
 
-        Booking booking = bookingOptional.get();
+            Booking booking = bookingOptional.get();
 
-        booking.setBookingStatus("CANCELLED");
-        booking.setPaymentStatus("FAILED");
+            booking.setBookingStatus("CANCELLED");
+            booking.setPaymentStatus("FAILED");
 
-        Booking updatedBooking = bookingRepository.save(booking);
+            Booking updatedBooking = bookingRepository.save(booking);
 
-        bookingDTO = modelMapper.map(updatedBooking, BookingDTO.class);
+            bookingDTO = modelMapper.map(updatedBooking, BookingDTO.class);
+        }
+
+
+        return bookingDTO;
+
     }
 
 
-    return bookingDTO;
-
-}
-
-
-@Override
+    @Override
 //    public ResponseEntity<ResponseWrapper> hideBooking(Long bookingId) {
 //
 //        Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
@@ -279,27 +287,26 @@ public BookingDTO cancelBooking(Long bookingId) {
 //    }
 //}
 
-public BookingDTO hideBooking(Long bookingId) {
+    public BookingDTO hideBooking(Long bookingId) {
 
-    BookingDTO bookingDTO = new BookingDTO();
+        BookingDTO bookingDTO = new BookingDTO();
 
-    Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
+        Optional<Booking> bookingOptional = bookingRepository.findById(bookingId);
 
-    if (bookingOptional.isPresent()) {
+        if (bookingOptional.isPresent()) {
 
-        Booking booking = bookingOptional.get();
+            Booking booking = bookingOptional.get();
 
-        booking.setHiddenByUser(true);
+            booking.setHiddenByUser(true);
 
-        Booking updatedBooking = bookingRepository.save(booking);
+            Booking updatedBooking = bookingRepository.save(booking);
 
-        bookingDTO = modelMapper.map(updatedBooking, BookingDTO.class);
+            bookingDTO = modelMapper.map(updatedBooking, BookingDTO.class);
+        }
+
+        return bookingDTO;
+
     }
-
-    return bookingDTO;
-
-}
-
 
 
 }

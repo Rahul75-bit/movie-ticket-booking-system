@@ -2,16 +2,17 @@ package com.rahul.services;
 
 import com.rahul.dto.TheaterDTO;
 import com.rahul.entities.Theater;
-import com.rahul.response_wrapper.ResponseWrapper;
-import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Pageable;
+
 
 import java.util.List;
+import java.util.Map;
 
 public interface TheaterService {
 
     TheaterDTO addTheater(Theater theater);
 
-    List<TheaterDTO> getAllTheaters();
+    Map<String, Object> getAllTheatersByFilter(Map<String, Object> filter, Pageable pageable, boolean paginate);
 
     TheaterDTO getTheaterById(Long id);
 

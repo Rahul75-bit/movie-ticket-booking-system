@@ -4,23 +4,17 @@ import com.rahul.dto.MovieShowDTO;
 import com.rahul.response_wrapper.UniversalResponse;
 import com.rahul.services.MovieShowService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.rahul.entities.MovieShow;
 import com.rahul.response_wrapper.ResponseWrapper;
 import com.rahul.services.MovieShowServiceImp;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/shows")
@@ -38,9 +32,10 @@ public class MovieShowController {
 //	      return movieShowService.getAllShows();
 //	  }
 
-    @GetMapping
-    public ResponseEntity<ResponseWrapper> getAllShows() {
-        List<MovieShowDTO> movieShowDTOS =  movieShowService.getAllShows();
+    @PostMapping("/getAllShowsByFilter")
+    public ResponseEntity<ResponseWrapper> getAllShowsByFilter(
+            @RequestBody Map<String, Object> filter,Pageable pageable, @RequestParam(defaultValue = "true") boolean paginate)  {
+        Map<String, Object>  movieShowDTOS =  movieShowService.getAllShowsByFilter(filter, pageable, paginate);
         return  response.send("Movie found", movieShowDTOS, HttpStatus.OK);
     }
 

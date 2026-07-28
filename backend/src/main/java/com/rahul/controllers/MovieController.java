@@ -1,22 +1,20 @@
 package com.rahul.controllers;
 
 
-
 import com.rahul.dto.MovieDTO;
 import com.rahul.response_wrapper.UniversalResponse;
 import com.rahul.services.MovieService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.*;
-
-
-import com.rahul.entities.Movie;
 import com.rahul.response_wrapper.ResponseWrapper;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/movies")
@@ -28,8 +26,8 @@ public class MovieController {
 
     @Autowired
     UniversalResponse response;
-    
-   
+
+
     private final String uploadDir =
             System.getProperty("user.dir") + "/uploads/images/";
 
@@ -65,16 +63,17 @@ public class MovieController {
 
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ResponseWrapper> addMovie(@RequestBody Movie movie)
-    {
-        MovieDTO movieDTO1 = movieService.addMovie(movie);
-        return response.send("Movie added successfully !!",movieDTO1, HttpStatus.OK);
+    public ResponseEntity<ResponseWrapper> addMovie(@RequestBody MovieDTO movieDTO) {
+        MovieDTO movieDTO1 = movieService.addMovie(movieDTO);
+        return response.send("Movie added successfully !!", movieDTO1, HttpStatus.OK);
     }
 
-    @GetMapping
-    public ResponseEntity<ResponseWrapper> getAllMovies() {
-        List<MovieDTO> movieDTOS =  movieService.getAllMovies();
-        return  response.send("Movies founded", movieDTOS, HttpStatus.FOUND);
+    @PostMapping("/getAllMoviesByFilter")
+    public ResponseEntity<ResponseWrapper> getAllMoviesByFilter
+            (@RequestBody Map<String, Object> filter, Pageable pageable, @RequestParam(defaultValue = "true") boolean paginate) {
+
+        Map<String, Object> movieDTOS = movieService.getAllMoviesByFilter(filter, pageable, paginate);
+        return response.send("Movies founded", movieDTOS, HttpStatus.FOUND);
     }
 
 
@@ -85,7 +84,7 @@ public class MovieController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ResponseWrapper> getMovieById(@PathVariable Long id) {
-        MovieDTO movieDTO =  movieService.getMovieById(id);
+        MovieDTO movieDTO = movieService.getMovieById(id);
         return response.send("Movie found with id" + id, movieDTO, HttpStatus.OK);
     }
 //    @PutMapping("/{id}")
@@ -133,9 +132,9 @@ public class MovieController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ResponseWrapper> deleteMovieById(@PathVariable Long id) {
-        MovieDTO movieDTO =  movieService.deleteMovieById(id);
-        return response.send("Movie deleted with id: " + id, movieDTO,HttpStatus.OK);
+        MovieDTO movieDTO = movieService.deleteMovieById(id);
+        return response.send("Movie deleted with id: " + id, movieDTO, HttpStatus.OK);
     }
-    
-  
+
+
 }
